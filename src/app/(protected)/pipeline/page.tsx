@@ -5,6 +5,7 @@ import { cellService, Cell } from "@/services/cells";
 import { pipelineService } from "@/services/pipeline";
 import { ArrowDown, ArrowUp, Save, Factory, Plus, Trash2, ArrowRight, Loader2, GitMerge } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * ARQUIVO: src/app/(protected)/pipeline/page.tsx
@@ -13,6 +14,7 @@ import Link from "next/link";
  */
 
 export default function PipelinePage() {
+  const { role } = useAuth();
   const [cells, setCells] = useState<Cell[]>([]);
   const [sequence, setSequence] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,14 +117,16 @@ export default function PipelinePage() {
             Configure a ordem das células que o produto percorrerá.
           </p>
         </div>
-        <button 
-          onClick={handleSave}
-          disabled={saving}
-          className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background disabled:opacity-50"
-        >
-          {saving ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Save className="w-5 h-5 mr-2" />}
-          Salvar Configuração
-        </button>
+        {role === "gerente" && (
+          <button 
+            onClick={handleSave}
+            disabled={saving}
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Save className="w-5 h-5 mr-2" />}
+            Salvar Configuração
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -135,7 +139,11 @@ export default function PipelinePage() {
               Adicionar Etapa
             </h3>
             
-            {cells.length === 0 ? (
+            {role !== "gerente" ? (
+              <div className="text-sm text-muted-foreground p-4 bg-muted/50 rounded-xl border border-border">
+                Apenas gerentes podem modificar o fluxo produtivo.
+              </div>
+            ) : cells.length === 0 ? (
               <div className="text-sm text-muted-foreground p-4 bg-muted/50 rounded-xl border border-border">
                 Nenhuma célula cadastrada. <Link href="/cells/create" className="text-primary hover:underline">Crie uma célula primeiro.</Link>
               </div>
@@ -211,34 +219,36 @@ export default function PipelinePage() {
                       </div>
                       
                       {/* Controles de ordenação */}
-                      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                        <div className="flex flex-col gap-1 mr-2 bg-background p-1 rounded-xl border border-border">
+                      {role === "gerente" && (
+                        <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                          <div className="flex flex-col gap-1 mr-2 bg-background p-1 rounded-xl border border-border">
+                            <button 
+                              onClick={() => handleMoveUp(index)}
+                              disabled={index === 0}
+                              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 rounded-md hover:bg-muted"
+                              title="Mover para cima"
+                            >
+                              <ArrowUp className="w-4 h-4" />
+                            </button>
+                            <button 
+                              onClick={() => handleMoveDown(index)}
+                              disabled={index === sequence.length - 1}
+                              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 rounded-md hover:bg-muted"
+                              title="Mover para baixo"
+                            >
+                              <ArrowDown className="w-4 h-4" />
+                            </button>
+                          </div>
+                          
                           <button 
-                            onClick={() => handleMoveUp(index)}
-                            disabled={index === 0}
-                            className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 rounded-md hover:bg-muted"
-                            title="Mover para cima"
+                            onClick={() => handleRemoveCell(cellId)}
+                            className="p-2.5 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-xl transition-colors border border-transparent hover:border-danger/20"
+                            title="Remover do fluxo"
                           >
-                            <ArrowUp className="w-4 h-4" />
-                          </button>
-                          <button 
-                            onClick={() => handleMoveDown(index)}
-                            disabled={index === sequence.length - 1}
-                            className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 rounded-md hover:bg-muted"
-                            title="Mover para baixo"
-                          >
-                            <ArrowDown className="w-4 h-4" />
+                            <Trash2 className="w-5 h-5" />
                           </button>
                         </div>
-                        
-                        <button 
-                          onClick={() => handleRemoveCell(cellId)}
-                          className="p-2.5 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-xl transition-colors border border-transparent hover:border-danger/20"
-                          title="Remover do fluxo"
-                        >
-                          <Trash2 className="w-5 h-5" />
-                        </button>
-                      </div>
+                      )}
                     </div>
                   </div>
                 );

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { cellService, Cell } from "@/services/cells";
 import Link from "next/link";
 import { Plus, Factory, Edit, Trash2, Users, Clock, Zap, Search } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * ARQUIVO: src/app/(protected)/cells/page.tsx
@@ -11,6 +12,7 @@ import { Plus, Factory, Edit, Trash2, Users, Clock, Zap, Search } from "lucide-r
  */
 
 export default function CellsPage() {
+  const { role } = useAuth();
   const [cells, setCells] = useState<Cell[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -59,13 +61,15 @@ export default function CellsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Células de Produção</h1>
           <p className="text-muted-foreground mt-1 text-lg">Gerencie as etapas e capacidades do seu fluxo produtivo.</p>
         </div>
-        <Link 
-          href="/cells/create" 
-          className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Nova Célula
-        </Link>
+        {role === "gerente" && (
+          <Link 
+            href="/cells/create" 
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Nova Célula
+          </Link>
+        )}
       </div>
 
       {cells.length === 0 ? (
@@ -78,12 +82,18 @@ export default function CellsPage() {
           <p className="text-muted-foreground max-w-md mb-8 text-lg">
             As células representam os setores da sua confecção (ex: Corte, Costura, Acabamento). Comece criando a primeira etapa do seu pipeline.
           </p>
-          <Link 
-            href="/cells/create" 
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-          >
-            Cadastrar Primeira Célula
-          </Link>
+          {role === "gerente" ? (
+            <Link 
+              href="/cells/create" 
+              className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+            >
+              Cadastrar Primeira Célula
+            </Link>
+          ) : (
+            <div className="px-6 py-3 bg-muted text-muted-foreground rounded-xl text-sm font-medium">
+              Apenas gerentes podem cadastrar células.
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -117,22 +127,24 @@ export default function CellsPage() {
                       </div>
                       <h3 className="font-bold text-xl tracking-tight">{cell.name}</h3>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-background/50 p-1 rounded-xl border border-border">
-                      <Link 
-                        href={`/cells/${cell.id}`} 
-                        className="p-2 text-muted-foreground hover:text-info hover:bg-info/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-1 focus:ring-offset-card"
-                        title="Editar Célula"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Link>
-                      <button 
-                        onClick={() => handleDelete(cell.id!, cell.name)} 
-                        className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-danger focus:ring-offset-1 focus:ring-offset-card"
-                        title="Excluir Célula"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    {role === "gerente" && (
+                      <div className="flex items-center gap-1.5 bg-background/50 p-1 rounded-xl border border-border">
+                        <Link 
+                          href={`/cells/${cell.id}`} 
+                          className="p-2 text-muted-foreground hover:text-info hover:bg-info/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-1 focus:ring-offset-card"
+                          title="Editar Célula"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Link>
+                        <button 
+                          onClick={() => handleDelete(cell.id!, cell.name)} 
+                          className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-danger focus:ring-offset-1 focus:ring-offset-card"
+                          title="Excluir Célula"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4 mt-auto">

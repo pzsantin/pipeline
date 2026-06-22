@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Cell, cellService } from "@/services/cells";
 import { ArrowLeft, Save, Loader2, Factory, Users, Zap, Clock } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * ARQUIVO: src/components/CellForm.tsx
@@ -31,6 +32,7 @@ interface CellFormProps {
 }
 
 export function CellForm({ initialData, cellId }: CellFormProps) {
+  const { role } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -61,6 +63,25 @@ export function CellForm({ initialData, cellId }: CellFormProps) {
       setIsLoading(false);
     }
   };
+
+  if (role !== "gerente") {
+    return (
+      <div className="max-w-3xl mx-auto mt-12 p-12 text-center bg-card rounded-3xl border border-border shadow-sm">
+        <div className="w-16 h-16 bg-danger/10 text-danger rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <Factory className="w-8 h-8" />
+        </div>
+        <h2 className="text-2xl font-bold mb-3 tracking-tight">Acesso Restrito</h2>
+        <p className="text-muted-foreground text-lg mb-8">Você não possui nível de acesso suficiente. Apenas gerentes podem cadastrar ou editar células.</p>
+        <Link 
+          href="/cells" 
+          className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Voltar para Células
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

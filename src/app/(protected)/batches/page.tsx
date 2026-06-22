@@ -5,6 +5,7 @@ import { batchService, Batch } from "@/services/batches";
 import { cellService, Cell } from "@/services/cells";
 import Link from "next/link";
 import { Plus, Package, Edit, Trash2, Calendar, Factory, Search, Activity, Play, Pause, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * ARQUIVO: src/app/(protected)/batches/page.tsx
@@ -12,6 +13,7 @@ import { Plus, Package, Edit, Trash2, Calendar, Factory, Search, Activity, Play,
  */
 
 export default function BatchesPage() {
+  const { role } = useAuth();
   const [batches, setBatches] = useState<Batch[]>([]);
   const [cells, setCells] = useState<Record<string, Cell>>({});
   const [loading, setLoading] = useState(true);
@@ -80,13 +82,15 @@ export default function BatchesPage() {
           <h1 className="text-3xl font-bold tracking-tight">Lotes de Produção</h1>
           <p className="text-muted-foreground mt-1 text-lg">Acompanhe e gerencie todas as ordens de fabricação.</p>
         </div>
-        <Link 
-          href="/batches/create" 
-          className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Novo Lote
-        </Link>
+        {role === "gerente" && (
+          <Link 
+            href="/batches/create" 
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Novo Lote
+          </Link>
+        )}
       </div>
 
       {batches.length === 0 ? (
@@ -98,12 +102,18 @@ export default function BatchesPage() {
           <p className="text-muted-foreground max-w-md mb-8 text-lg">
             Você ainda não criou nenhuma ordem de produção. Adicione um lote para começar a monitorar sua fábrica.
           </p>
-          <Link 
-            href="/batches/create" 
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors"
-          >
-            Criar Primeiro Lote
-          </Link>
+          {role === "gerente" ? (
+            <Link 
+              href="/batches/create" 
+              className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors"
+            >
+              Criar Primeiro Lote
+            </Link>
+          ) : (
+            <div className="px-6 py-3 bg-muted text-muted-foreground rounded-xl text-sm font-medium">
+              Apenas gerentes podem criar lotes.
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -150,20 +160,22 @@ export default function BatchesPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 ml-2">
-                      <Link 
-                        href={`/batches/${batch.id}`} 
-                        className="p-2 text-muted-foreground hover:text-info hover:bg-info/10 rounded-lg transition-colors"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Link>
-                      <button 
-                        onClick={() => handleDelete(batch.id!, batch.productName)} 
-                        className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    {role === "gerente" && (
+                      <div className="flex items-center gap-1.5 ml-2">
+                        <Link 
+                          href={`/batches/${batch.id}`} 
+                          className="p-2 text-muted-foreground hover:text-info hover:bg-info/10 rounded-lg transition-colors"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Link>
+                        <button 
+                          onClick={() => handleDelete(batch.id!, batch.productName)} 
+                          className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                   
                   <div className="h-px w-full bg-border/50 my-4" />
