@@ -28,12 +28,12 @@ export default function DashboardPage() {
           />
         </Link>
 
-        <Link href="/batches" className="block focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded-2xl cursor-not-allowed opacity-80">
+        <Link href="/batches" className="block focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded-2xl">
           <DashboardCard
             icon={<LayoutDashboard className="w-6 h-6" />}
             title="Lotes em Andamento"
-            value="Em breve"
-            description="Módulo de lotes em desenvolvimento (Etapa 5)."
+            value="Acessar Módulo"
+            description="Gerencie ordens de produção e estoque (Etapa 5)."
             colorClass="text-warning bg-warning/10 border-warning/20"
           />
         </Link>
