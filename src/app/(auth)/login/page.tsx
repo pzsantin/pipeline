@@ -7,6 +7,7 @@ import { z } from "zod";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Activity, Lock, Mail, AlertCircle, ArrowRight } from "lucide-react";
 
 const loginSchema = z.object({
@@ -166,6 +167,15 @@ export default function LoginPage() {
                 )}
               </span>
             </button>
+            
+            <div className="text-center mt-6">
+              <p className="text-sm text-muted-foreground">
+                Não tem uma conta?{" "}
+                <Link href="/register" className="font-semibold text-primary hover:underline">
+                  Cadastre-se
+                </Link>
+              </p>
+            </div>
           </form>
         </div>
       </div>

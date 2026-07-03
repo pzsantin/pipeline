@@ -1,21 +1,29 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getAnalytics, isSupported } from "firebase/analytics";
 
-// Configuração do Firebase usando variáveis de ambiente
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCKvF-8gh7Q0A-7zmACfHWHgz7L0_z94ok",
+  authDomain: "pipeline-8ba8c.firebaseapp.com",
+  projectId: "pipeline-8ba8c",
+  storageBucket: "pipeline-8ba8c.firebasestorage.app",
+  messagingSenderId: "1086531631963",
+  appId: "1:1086531631963:web:10ab1c69fe7aa07546387e",
+  measurementId: "G-710248HYE4"
 };
 
-// Inicializa o Firebase App (evita múltiplas inicializações no hot-reload do Next.js)
+// Evita que o Next.js inicialize o Firebase duas vezes durante os reloads locais
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Exporta as instâncias dos serviços Firebase
+// Inicializa o Analytics de forma segura apenas no lado do cliente (navegador)
+if (typeof window !== "undefined") {
+  isSupported().then((supported) => {
+    if (supported) getAnalytics(app);
+  });
+}
+
+// Exporta o que o projeto realmente precisa para as telas funcionarem
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export default app;

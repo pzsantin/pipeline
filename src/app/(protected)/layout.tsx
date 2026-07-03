@@ -3,7 +3,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Activity, LayoutDashboard, Factory, ArrowRight, Package, Menu, X, LogOut } from "lucide-react";
+import { Activity, LayoutDashboard, Factory, ArrowRight, Package, Menu, X, LogOut, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 
 /**
@@ -48,6 +48,7 @@ export default function ProtectedLayout({
   // Links de navegação para a Sidebar
   const navigation = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { name: "Apontamento", href: "/operator", icon: ClipboardCheck },
     { name: "Células", href: "/cells", icon: Factory },
     { name: "Pipeline", href: "/pipeline", icon: ArrowRight },
     { name: "Lotes", href: "/batches", icon: Package },
@@ -92,10 +93,10 @@ export default function ProtectedLayout({
             <div className="h-9 w-9 shrink-0 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold">
               {user.email?.charAt(0).toUpperCase()}
             </div>
-            <div className="flex-1 overflow-hidden">
-              <p className="text-sm font-medium truncate" title={user.email || ""}>{user.email}</p>
-              <p className="text-xs text-muted-foreground capitalize">Acesso: {role}</p>
-            </div>
+              <div className="hidden sm:block text-right">
+                <p className="text-sm font-semibold">{user?.displayName || user?.email?.split('@')[0] || "Usuário"}</p>
+                <p className="text-xs text-muted-foreground capitalize">{role || "Operador"}</p>
+              </div>
             <button 
               onClick={logout} 
               className="p-2 shrink-0 rounded-lg text-muted-foreground hover:bg-danger/10 hover:text-danger transition-colors"
@@ -140,7 +141,7 @@ export default function ProtectedLayout({
             })}
           </nav>
           <div className="p-4 border-t border-border flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">{user.email}</span>
+            <span className="text-sm text-muted-foreground">{user.displayName || user.email}</span>
             <button onClick={logout} className="text-danger p-2"><LogOut className="w-5 h-5" /></button>
           </div>
         </div>

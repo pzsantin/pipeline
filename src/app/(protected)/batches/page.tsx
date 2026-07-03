@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { batchService, Batch } from "@/services/batches";
 import { cellService, Cell } from "@/services/cells";
 import Link from "next/link";
-import { Plus, Package, Edit, Trash2, Calendar, Factory, Search, Activity, Play, Pause, CheckCircle2 } from "lucide-react";
+import { Plus, Package, Edit, Trash2, Calendar, Factory, Search, Activity, Play, Pause, CheckCircle2, Clock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 /**
@@ -160,22 +160,34 @@ export default function BatchesPage() {
                       </div>
                     </div>
 
-                    {role === "gerente" && (
-                      <div className="flex items-center gap-1.5 ml-2">
-                        <Link 
-                          href={`/batches/${batch.id}`} 
-                          className="p-2 text-muted-foreground hover:text-info hover:bg-info/10 rounded-lg transition-colors"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <button 
-                          onClick={() => handleDelete(batch.id!, batch.productName)} 
-                          className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1.5 ml-2">
+                      <Link 
+                        href={`/batches/${batch.id}/history`} 
+                        className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                        title="Ver Histórico/Rastreabilidade"
+                      >
+                        <Clock className="w-4 h-4" />
+                      </Link>
+                      
+                      {role === "gerente" && (
+                        <>
+                          <Link 
+                            href={`/batches/${batch.id}`} 
+                            className="p-2 text-muted-foreground hover:text-info hover:bg-info/10 rounded-lg transition-colors"
+                            title="Editar Lote"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Link>
+                          <button 
+                            onClick={() => handleDelete(batch.id!, batch.productName)} 
+                            className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
+                            title="Excluir Lote"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                   
                   <div className="h-px w-full bg-border/50 my-4" />
